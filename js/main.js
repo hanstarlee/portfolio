@@ -134,14 +134,14 @@ const CFG = {"subs": [{"s": [87.569, 192.981, 298.394, 403.806, 509.218, 614.63,
   function intro() {
     if (reduce) { setDraw(1); sfFill.style.opacity = 1; introDone = true; return; }
     const run = introRun;
-    const T_DOT = 350, DOT_SPREAD = 850, DOT_DUR = 450;
+    const T_DOT = 300, DOT_SPREAD = 650, DOT_DUR = 380;
     // 점: dots pop in along the letter outlines, in a loose random order
     dots.forEach(c => introAnims.push(
       c.animate([{ opacity: 0, transform: 'scale(.2)' }, { opacity: 1, transform: 'scale(1)' }],
                 { duration: DOT_DUR, delay: T_DOT + Math.random() * DOT_SPREAD,
                   easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'both' })));
     // 선: 1s later, a line grows out of every dot toward the next dot — all at the same time
-    const T_LINE = T_DOT + DOT_SPREAD + DOT_DUR + 700, LINE_DUR = 2000;   // 0.7s pause after the last dot
+    const T_LINE = T_DOT + DOT_SPREAD + DOT_DUR + 450, LINE_DUR = 1450;   // 0.45s pause after the last dot
     const easeLine = k => k < .5 ? 2*k*k : 1 - Math.pow(-2*k + 2, 2) / 2;
     later(() => {
       if (run !== introRun) return;
@@ -156,14 +156,14 @@ const CFG = {"subs": [{"s": [87.569, 192.981, 298.394, 403.806, 509.218, 614.63,
                                                       { duration: 700, easing: 'ease-in-out', fill: 'forwards' })));
         }
         if (k < 1) introRaf = requestAnimationFrame(step);
-        else later(fillIn, 1000);              // 면: 1s after the outline is complete
+        else later(fillIn, 600);               // 면: 0.6s after the outline is complete
       };
       introRaf = requestAnimationFrame(step);
     }, T_LINE);
     function fillIn() {
       if (run !== introRun) return;
       const a = sfFill.animate([{ opacity: 0 }, { opacity: 1 }],
-                               { duration: 1100, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' });
+                               { duration: 900, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' });
       introAnims.push(a);
       a.finished.then(() => { if (run !== introRun) return; sfFill.style.opacity = 1; introDone = true; evalDustHover(); evalPointerFx(); }).catch(() => {});
     }
