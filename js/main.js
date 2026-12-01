@@ -542,5 +542,22 @@ const CFG = {"subs": [{"s": [87.569, 192.981, 298.394, 403.806, 509.218, 614.63,
     scrollTo({ top: navDest, behavior: reduce ? 'auto' : 'smooth' });
   }));
 
+  /* Works → each project opens its detail page */
+  const SLUGS = ['form', 'bridge', 'bon', 'cinemo', 'dabang', 'chak'];
+  document.addEventListener('click', e => {
+    if (e.target.closest && e.target.closest('#nav')) return;
+    const c = cardAt(toDesign(e.clientX, e.clientY));
+    if (c === -1) return;
+    document.body.style.transition = 'opacity .34s ease'; document.body.style.opacity = '0';
+    setTimeout(() => { location.href = 'works/' + SLUGS[c] + '.html'; }, reduce ? 0 : 340);
+  });
+  addEventListener('pageshow', e => { if (e.persisted) { document.body.style.opacity = '1'; } });
+  // coming back from a detail page (close ×): land on the Works frame
+  if (location.hash === '#works') {
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+    scrollTo(0, svg.getBoundingClientRect().top + scrollY + navTarget('project') * S);
+    document.body.style.opacity = '0'; requestAnimationFrame(() => { document.body.style.transition = 'opacity .5s ease'; document.body.style.opacity = '1'; });
+  }
+
   requestAnimationFrame(() => requestAnimationFrame(() => { checkReveal(); checkStar(); intro(); }));
 })();

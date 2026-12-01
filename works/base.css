@@ -1,0 +1,76 @@
+@font-face { font-family: 'Michroma'; src: url(fonts/michroma.woff2) format('woff2'); font-display: swap; }
+@font-face { font-family: 'Pretendard'; src: url(fonts/pretendard.woff2) format('woff2'); font-weight: 100 900; font-display: swap; }
+
+/* same scale as the main page: a 1920 grid that follows the window width */
+:root { --u: calc(100vw / 1920); --m: calc(40 * var(--u)); --col: calc(656 * var(--u)); --logo-cursor: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='37 38 52 52'><path d='M63.4428 63.7439L83.5608 52.0017L84 52.7717L63.879 64.5152L83.5582 76.0017L83.1186 76.7717L63.4428 65.2873V88H62.5636V65.2834L42.8818 76.7717L42.4422 76.0017L62.1201 64.5152L42 52.7717L42.4396 52.0017L62.5636 63.7474V40H63.4428V63.7439Z' fill='black' stroke='black' stroke-width='3'/></svg>") 12 12, pointer;
+        --ease: cubic-bezier(.2,.8,.2,1); --draw: cubic-bezier(.65,.05,.25,1); }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { background: #F2F2F2; }
+body { background: #F2F2F2; color: #000; font-family: 'Pretendard', sans-serif; -webkit-font-smoothing: antialiased;
+       overflow-x: hidden; opacity: 0; transition: opacity .6s ease; }
+body.ready { opacity: 1; }
+body.leaving { opacity: 0; transition: opacity .35s ease; }
+a, button, [data-fx] { color: inherit; text-decoration: none; cursor: var(--logo-cursor); }
+button { font: inherit; background: none; border: 0; }
+img { display: block; max-width: 100%; }
+.mi { font-family: 'Michroma', 'Pretendard', sans-serif; font-weight: 400; }
+
+/* ---------- header: logo + close only ---------- */
+.top { position: fixed; inset: 0 0 auto 0; height: 0; z-index: 50; mix-blend-mode: difference; }
+.top a { position: absolute; display: block; }
+.top svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.logo { left: calc(42 * var(--u)); top: calc(40 * var(--u)); width: calc(42 * var(--u)); height: calc(48 * var(--u)); }
+.logo path { fill: #fff; stroke: #fff; stroke-width: 3; }
+.close { right: var(--m); top: calc(54 * var(--u)); width: calc(20 * var(--u)); height: calc(20 * var(--u)); }
+.close path { fill: none; stroke: #fff; stroke-width: 1.6; vector-effect: non-scaling-stroke; transition: transform .5s var(--ease); transform-origin: 12px 12px; }
+.close:hover path { transform: rotate(90deg); }
+
+/* ---------- info band (title right, label / value rows) ---------- */
+.info { padding: calc(200 * var(--u)) var(--m) 0; }
+.info-head { display: grid; grid-template-columns: calc(616 * var(--u)) 1fr; align-items: end; padding-bottom: calc(52 * var(--u)); }
+.title { grid-column: 2; font-size: calc(120 * var(--u)); line-height: 1.05; letter-spacing: -.01em; }
+.row { display: grid; grid-template-columns: calc(616 * var(--u)) 1fr; padding: calc(30 * var(--u)) 0; }
+.row:first-of-type { padding-top: calc(46 * var(--u)); }
+.row:last-of-type { padding-bottom: calc(46 * var(--u)); }
+.lab { font-size: calc(15 * var(--u)); line-height: calc(31 * var(--u)); }
+.val { font-size: calc(18 * var(--u)); line-height: 1.75; max-width: calc(900 * var(--u)); }
+.val .sub { margin-top: calc(12 * var(--u)); opacity: .5; }
+.ext { display: inline-flex; align-items: center; gap: calc(10 * var(--u)); margin-right: calc(36 * var(--u)); }
+.ext svg { width: calc(12 * var(--u)); height: calc(12 * var(--u)); fill: none; stroke: currentColor; stroke-width: 1.2; vector-effect: non-scaling-stroke; transition: transform .45s var(--ease); }
+.ext:hover svg { transform: translate(calc(3 * var(--u)), calc(-3 * var(--u))); }
+
+/* ---------- section heads ---------- */
+.sec { padding-top: calc(220 * var(--u)); }
+.sec-head { display: grid; grid-template-columns: calc(616 * var(--u)) 1fr; padding: 0 var(--m) calc(72 * var(--u)); }
+.no { font-size: calc(14 * var(--u)); line-height: calc(36 * var(--u)); display: flex; gap: calc(28 * var(--u)); }
+.no span { opacity: .4; }
+.txt h2 { font-size: calc(22 * var(--u)); font-weight: 500; line-height: 1.6; }
+.txt p { font-size: calc(18 * var(--u)); line-height: 1.75; opacity: .5; margin-top: calc(12 * var(--u)); max-width: calc(820 * var(--u)); }
+
+/* ---------- reveals (same feel as the main page) ---------- */
+.rv { opacity: 0; transform: translateY(calc(18 * var(--u)));
+      transition: opacity .5s cubic-bezier(.3,0,.2,1) var(--d, 0ms), transform .62s cubic-bezier(.2,.9,.3,1) var(--d, 0ms); }
+.rv.in { opacity: 1; transform: none; }
+i.ln { display: block; height: 0; border-top: .7px solid currentColor; transform: scaleX(0); transform-origin: left; transition: transform 1.3s var(--draw) var(--d, 0ms); }
+i.ln.in { transform: none; }
+svg .ln { stroke-dasharray: 1840; stroke-dashoffset: 1840; transition: stroke-dashoffset 1.3s var(--draw); }
+svg .ln.in { stroke-dashoffset: 0; }
+.pop { opacity: 0; transform: translateY(calc(40 * var(--u))) scale(.98); transition: opacity .8s cubic-bezier(.3,0,.2,1) var(--d, 0ms), transform 1.1s var(--ease) var(--d, 0ms); }
+.pop.in { opacity: 1; transform: none; }
+
+/* ---------- next project: the same card as the main page's Works ---------- */
+.next { padding: calc(240 * var(--u)) var(--m) calc(120 * var(--u)); }
+.next-row { display: grid; grid-template-columns: calc(616 * var(--u)) calc(600 * var(--u)); padding-top: calc(46 * var(--u)); }
+.next-card { display: block; transition: transform .55s cubic-bezier(.22,1,.36,1); }
+.next-card .thumb { overflow: hidden; width: calc(600 * var(--u)); height: calc(383 * var(--u)); }
+.next-card .thumb img { width: 100%; height: 100%; object-fit: cover; transition: transform .8s cubic-bezier(.22,1,.36,1); }
+.next-card:hover { transform: translateY(calc(-10 * var(--u))); }
+.next-card:hover .thumb img { transform: scale(1.05); }
+.next-cap { display: flex; justify-content: space-between; margin-top: calc(18 * var(--u)); font-size: calc(14 * var(--u)); }
+.next-cap .c { opacity: .45; }
+.next-name { font-size: calc(15 * var(--u)); margin-top: calc(6 * var(--u)); }
+
+/* ---------- footer: the main page's strip ---------- */
+.foot { display: block; width: 100%; height: auto; }
+
+@media (prefers-reduced-motion: reduce) { .rv, .pop, i.ln, svg .ln { transition: none !important; } }
