@@ -557,7 +557,7 @@ const CFG = {"subs": [{"s": [87.569, 192.981, 298.394, 403.806, 509.218, 614.63,
     const ov = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     ov.setAttribute('viewBox', '-30 -30 60 60');
     ov.style.cssText = `position:fixed;left:${x - 90}px;top:${y - 90}px;width:180px;height:180px;overflow:visible;z-index:9999;pointer-events:none;transform-origin:50% 50%`;
-    ov.innerHTML = `<g fill="none" stroke="${col}" stroke-linecap="round"><path d="M0 -24V24M-20.8 -12 20.8 12M20.8 -12 -20.8 12"/></g>`;
+    ov.innerHTML = `<g fill="none" stroke="${col}" stroke-linecap="butt"><path d="M0 -24V24M-20.8 -12 20.8 12M20.8 -12 -20.8 12"/></g>`;
     if (col === '#fbfbfb') ov.style.filter = 'drop-shadow(0 0 1px rgba(0,0,0,.25))';
     document.body.appendChild(ov);
     const g = ov.firstChild, far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
