@@ -60,6 +60,12 @@ a { color: inherit; text-decoration: none; cursor: var(--logo-cursor); }
 .rv { opacity: 0; transform: translateY(calc(16 * var(--u))); transition: opacity .6s ease, transform .8s var(--ease); transition-delay: var(--d, 0ms); }
 .frame.open .rv { opacity: 1; transform: none; }
 
+/* ---------- arrival from the main page ---------- */
+.enter { display: none; position: fixed; inset: 0; z-index: 100; pointer-events: none; }
+.entering .frame { transform: scale(1.08); }
+.frame { transform-origin: 50% 40%; transition: transform 1.3s cubic-bezier(.16,1,.3,1); }
+.enter.go { opacity: 0; transition: opacity .9s ease .1s; }
+
 /* ---------- this project ---------- */
 @keyframes trace { to { stroke-dashoffset: 0; } }
 @keyframes fillin { to { fill-opacity: 1; stroke-opacity: 0; } }
@@ -82,6 +88,11 @@ a { color: inherit; text-decoration: none; cursor: var(--logo-cursor); }
 @media (prefers-reduced-motion: reduce) { .mark * { animation-duration: .01s !important; animation-delay: 0s !important; } }
 </style></head>
 <body>
+<div class="enter" id="enter" aria-hidden="true"></div>
+<script>
+  // arriving through the asterisk zoom: start under the same colour, then let the page settle out of it
+  try { const c = sessionStorage.getItem('sf-enter'); if (c) { sessionStorage.removeItem('sf-enter'); const el = document.getElementById('enter'); el.style.background = c; el.style.display = 'block'; document.documentElement.classList.add('entering'); } } catch (_) {}
+</script>
 <header class="top">
   <a class="logo" href="../index.html" data-nav aria-label="STARFOLIO 홈"><svg viewBox="40 38 46 52"><path d="M63.4428 63.7439L83.5608 52.0017L84 52.7717L63.879 64.5152L83.5582 76.0017L83.1186 76.7717L63.4428 65.2873V88H62.5636V65.2834L42.8818 76.7717L42.4422 76.0017L62.1201 64.5152L42 52.7717L42.4396 52.0017L62.5636 63.7474V40H63.4428V63.7439Z"/></svg></a>
   <a class="close" href="../index.html#works" data-nav aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M1 1 23 23M23 1 1 23"/></svg></a>
@@ -104,6 +115,9 @@ a { color: inherit; text-decoration: none; cursor: var(--logo-cursor); }
   const root = document.documentElement, frame = document.getElementById('frame'), cv = document.getElementById('cv');
   const typed = document.getElementById('typed'), mark = document.getElementById('mark'), glow = document.querySelector('.glow');
   const LINE = "형태와 컬러, 하나의 인상이 되다";
+  const enter = document.getElementById('enter');
+  if (root.classList.contains('entering')) requestAnimationFrame(() => requestAnimationFrame(() => {
+    root.classList.remove('entering'); enter.classList.add('go'); setTimeout(() => { enter.style.display = 'none'; }, 1100); }));
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), wait = ms => new Promise(r => setTimeout(r, ms));
 
   /* typing → mark, over and over */

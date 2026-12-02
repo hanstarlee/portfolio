@@ -544,14 +544,38 @@ const CFG = {"subs": [{"s": [87.569, 192.981, 298.394, 403.806, 509.218, 614.63,
 
   /* Works → each project opens its detail page */
   const SLUGS = ['form', 'bridge', 'bon', 'cinemo', 'dabang', 'chak'];
+  // each cover's ground colour, so the zoom lands on the page it opens
+  const COVER = { form: '#0b0b0d', bridge: '#02040f', bon: '#121214', cinemo: '#0b0620', dabang: '#1f5bff', chak: '#fbfbfb' };
+  let leaving = false;
+  const zoomTo = (slug, x, y) => {
+    leaving = true;
+    const href = 'works/' + slug + '.html', col = COVER[slug];
+    try { sessionStorage.setItem('sf-enter', col); } catch (_) {}
+    const pf = document.createElement('link'); pf.rel = 'prefetch'; pf.href = href; document.head.appendChild(pf);
+    if (reduce) { location.href = href; return; }
+    // the STARFOLIO asterisk opens up from the click: it turns, its arms thicken, and it swallows the screen
+    const ov = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    ov.setAttribute('viewBox', '-30 -30 60 60');
+    ov.style.cssText = `position:fixed;left:${x - 90}px;top:${y - 90}px;width:180px;height:180px;overflow:visible;z-index:9999;pointer-events:none;transform-origin:50% 50%`;
+    ov.innerHTML = `<g fill="none" stroke="${col}" stroke-linecap="round"><path d="M0 -24V24M-20.8 -12 20.8 12M20.8 -12 -20.8 12"/></g>`;
+    if (col === '#fbfbfb') ov.style.filter = 'drop-shadow(0 0 1px rgba(0,0,0,.25))';
+    document.body.appendChild(ov);
+    const g = ov.firstChild, far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    const big = far / 45 * 1.25;                                   // scale at which the thick star covers every corner
+    const T = 1300, E1 = 'cubic-bezier(.2,.9,.3,1)', E2 = 'cubic-bezier(.75,0,.85,.4)';
+    ov.animate([{ transform: 'scale(.2) rotate(-90deg)', easing: E1 }, { transform: 'scale(1.15) rotate(0deg)', offset: .42 },
+                { transform: 'scale(1.15) rotate(0deg)', offset: .5, easing: E2 }, { transform: `scale(${big}) rotate(60deg)` }], { duration: T, fill: 'forwards' });
+    g.animate([{ strokeWidth: 3, easing: E1 }, { strokeWidth: 4, offset: .42 }, { strokeWidth: 4, offset: .5, easing: E2 }, { strokeWidth: 48 }], { duration: T, fill: 'forwards' });
+    svg.animate([{ transform: 'scale(1)', offset: .45, easing: E2 }, { transform: 'scale(1.06)' }], { duration: T, fill: 'forwards' });
+    setTimeout(() => { location.href = href; }, T - 40);
+  };
   document.addEventListener('click', e => {
-    if (e.target.closest && e.target.closest('#nav')) return;
+    if (leaving || (e.target.closest && e.target.closest('#nav'))) return;
     const c = cardAt(toDesign(e.clientX, e.clientY));
     if (c === -1) return;
-    document.body.style.transition = 'opacity .34s ease'; document.body.style.opacity = '0';
-    setTimeout(() => { location.href = 'works/' + SLUGS[c] + '.html'; }, reduce ? 0 : 340);
+    zoomTo(SLUGS[c], e.clientX, e.clientY);
   });
-  addEventListener('pageshow', e => { if (e.persisted) { document.body.style.opacity = '1'; } });
+  addEventListener('pageshow', e => { if (e.persisted) { leaving = false; document.body.style.opacity = '1'; document.querySelectorAll('body > svg[viewBox="-30 -30 60 60"]').forEach(n => n.remove()); svg.getAnimations().forEach(a => a.cancel()); } });
   // coming back from a detail page (close ×): land on the Works frame
   if (location.hash === '#works') {
     if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
