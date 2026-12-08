@@ -341,89 +341,6 @@ const CFG = {"subs": [{"s": [87.569, 192.981, 298.394, 403.806, 509.218, 614.63,
   }
 
   /* =========================================================
-     3b. Cover trail — tiny symbols lift off along the pointer's path and drift
-         away like the word's dust; a still pointer leaves nothing behind.
-         Cover only (never over the word), live from the first frame.
-     ========================================================= */
-  const tc = document.createElement('canvas');
-  tc.id = 'trail'; tc.setAttribute('aria-hidden', 'true');
-  tc.style.cssText = 'position:absolute;left:0;top:0;pointer-events:none;';
-  canvas.parentNode.insertBefore(tc, canvas);
-  const tx = tc.getContext('2d');
-  const TP = [], TR = { x: 0, y: 0, t: 0, has: false, acc: 0, raf: 0, K: 1, seed: Math.random() * 10 };
-  const TSTEP = 68, TPAD = 8;                                // design units between grains / keep-out around the word zone
-  const inWord = (x, y) => x >= ZONE.x0 - TPAD && x <= ZONE.x1 + TPAD && y >= ZONE.y0 - TPAD && y <= ZONE.y1 + TPAD;
-  function trailSize() {
-    const dpr = Math.min(2, devicePixelRatio || 1);
-    TR.K = S * dpr;
-    tc.style.width = 1920 * S + 'px'; tc.style.height = ABOUT_TOP * S + 'px';
-    tc.width = Math.round(1920 * TR.K); tc.height = Math.round(ABOUT_TOP * TR.K);
-  }
-  trailSize();
-  addEventListener('resize', () => requestAnimationFrame(trailSize));
-  function grain(x, y, ang, speed) {
-    if (TP.length > 260) TP.splice(0, TP.length - 260);
-    const R = Math.random, side = R() < .5 ? -1 : 1;
-    const nx = -Math.sin(ang), ny = Math.cos(ang);           // across the path
-    // a calm drift: along the stroke, a touch to one side, and the word's soft upward breeze
-    const f = -1.5708 + .9 * Math.sin(x * .009 + y * .021 + TR.seed) + .6 * Math.sin(y * .029 - x * .006 + TR.seed * 1.7);
-    let vx = .7 * Math.cos(ang) + .35 * side * nx * R() + .35 * Math.cos(f), vy = .7 * Math.sin(ang) + .35 * side * ny * R() + .35 * Math.sin(f) - .1;
-    const vn = Math.hypot(vx, vy) || 1, m = (14 + 22 * R()) * (.85 + .3 * Math.min(speed, 2));
-    // a mix of sizes (quicker strokes nudge them up)
-    const base = R() < .6 ? .28 + .09 * R() : .41 + .09 * R();             // medium and a little larger — no tiny ones
-    const s = base * (1 + .18 * Math.min(speed, 2));
-    TP.push({ x: x + side * nx * 3 * R(), y: y + side * ny * 3 * R(),
-              vx: vx / vn * m, vy: vy / vn * m, r: 24 * s,
-              rot: ang, spin: (side) * (.25 + .35 * R()), a: .8 + .2 * R(),
-              ph: R() * 6.283, t0: performance.now(), life: 1600 + 600 * R() });
-    if (!TR.raf) TR.raf = requestAnimationFrame(trailFrame);
-  }
-  function trailFrame(now) {
-    TR.raf = 0;
-    const K = TR.K;
-    tx.setTransform(1, 0, 0, 1, 0, 0); tx.clearRect(0, 0, tc.width, tc.height);
-    tx.strokeStyle = '#000'; tx.lineCap = 'butt';
-    let w = 0;
-    for (let i = 0; i < TP.length; i++) {
-      const p = TP[i], u = (now - p.t0) / p.life;
-      if (u >= 1) continue;
-      TP[w++] = p;
-      if (u < 0) continue;
-      const e = 1 - Math.pow(1 - u, 2.4), wob = Math.sin(now / 1000 * .9 + p.ph) * 3 * u;
-      const x = (p.x + p.vx * e + wob) * K, y = (p.y + p.vy * e + Math.cos(now / 1000 * .7 + p.ph * 1.7) * 2.5 * u) * K;
-      const al = (u < .08 ? u / .08 : u < .4 ? 1 : Math.pow(1 - (u - .4) / .6, 1.6)) * p.a;
-      const sc = u < .14 ? .35 + .65 * (1 - Math.pow(1 - u / .14, 3)) : 1 - .4 * (u - .14) / .86;
-      const r = p.r * sc * K, rot = p.rot + p.spin * e;
-      tx.globalAlpha = al; tx.lineWidth = Math.max(1.2, r * .14);
-      tx.beginPath();
-      for (let k = 0; k < 3; k++) {                           // the symbol's three strokes: vertical and ±30°
-        const aa = rot + .5236 + k * 1.0472, dx = Math.cos(aa) * r, dy = Math.sin(aa) * r;
-        tx.moveTo(x - dx, y - dy); tx.lineTo(x + dx, y + dy);
-      }
-      tx.stroke();
-    }
-    TP.length = w; tx.globalAlpha = 1;
-    if (w) TR.raf = requestAnimationFrame(trailFrame); else tx.clearRect(0, 0, tc.width, tc.height);
-  }
-  function trailMove(e) {
-    if (reduce || leaving) { TR.has = false; return; }
-    const d = toDesign(e.clientX, e.clientY), now = performance.now();
-    const ok = d.y >= 0 && d.y <= ABOUT_TOP && d.x >= 0 && d.x <= 1920 && !inWord(d.x, d.y) && !(e.target.closest && e.target.closest('#nav .nav-hit'));
-    if (!ok || !TR.has || now - TR.t > 160) { TR.x = d.x; TR.y = d.y; TR.t = now; TR.has = ok; TR.acc = ok ? TSTEP * .5 : 0; return; }
-    const vx = d.x - TR.x, vy = d.y - TR.y, dist = Math.hypot(vx, vy);
-    if (dist < .5) return;
-    const speed = dist / Math.max(8, now - TR.t), ang = Math.atan2(vy, vx);
-    let k = TSTEP - TR.acc, n = 0;
-    while (k <= dist && n < 12) {                              // evenly spaced along the segment
-      const px = TR.x + vx * k / dist, py = TR.y + vy * k / dist;
-      if (!inWord(px, py)) grain(px, py, ang, speed);
-      k += TSTEP; n++;
-    }
-    TR.acc = (TR.acc + dist) % TSTEP;
-    TR.x = d.x; TR.y = d.y; TR.t = now;
-  }
-
-  /* =========================================================
      4. About star — six short strokes drift apart and click back together
      ========================================================= */
   const arms = [...document.querySelectorAll('#star path')];
@@ -572,7 +489,6 @@ const CFG = {"subs": [{"s": [87.569, 192.981, 298.394, 403.806, 509.218, 614.63,
     if (e.pointerType === 'touch') return;
     touchMode = false; pointerIn = true; lastX = e.clientX; lastY = e.clientY;
     evalRowHover(); evalDustHover(); evalPointerFx();
-    trailMove(e);
   }, { passive: true });
   document.documentElement.addEventListener('pointerleave', () => { pointerIn = false; evalRowHover(); evalPointerFx();
     if (A.open !== -1) setOpen(-1); evalDustHover(); });
