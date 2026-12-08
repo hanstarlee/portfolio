@@ -351,7 +351,7 @@ const CFG = {"subs": [{"s": [87.569, 192.981, 298.394, 403.806, 509.218, 614.63,
   canvas.parentNode.insertBefore(tc, canvas);
   const tx = tc.getContext('2d');
   const TP = [], TR = { x: 0, y: 0, t: 0, has: false, acc: 0, raf: 0, K: 1, seed: Math.random() * 10 };
-  const TSTEP = 6, TPAD = 8;                                // design units between grains / keep-out around the word zone
+  const TSTEP = 30, TPAD = 8;                                // design units between grains / keep-out around the word zone
   const inWord = (x, y) => x >= ZONE.x0 - TPAD && x <= ZONE.x1 + TPAD && y >= ZONE.y0 - TPAD && y <= ZONE.y1 + TPAD;
   function trailSize() {
     const dpr = Math.min(2, devicePixelRatio || 1);
@@ -362,17 +362,18 @@ const CFG = {"subs": [{"s": [87.569, 192.981, 298.394, 403.806, 509.218, 614.63,
   trailSize();
   addEventListener('resize', () => requestAnimationFrame(trailSize));
   function grain(x, y, ang, speed) {
-    if (TP.length > 1400) TP.splice(0, TP.length - 1400);
-    const R = Math.random, side = R() < .5 ? -1 : 1, j = 3 + 7 * R();
+    if (TP.length > 260) TP.splice(0, TP.length - 260);
+    const R = Math.random, side = R() < .5 ? -1 : 1;
     const nx = -Math.sin(ang), ny = Math.cos(ang);           // across the path
-    // drift: along the stroke + out to one side + the same soft upward breeze as the word's dust
-    const f = -1.5708 + 1.1 * Math.sin(x * .009 + y * .021 + TR.seed) + .8 * Math.sin(y * .029 - x * .006 + TR.seed * 1.7);
-    let vx = .55 * Math.cos(ang) + .7 * side * nx * R() + .6 * Math.cos(f), vy = .55 * Math.sin(ang) + .7 * side * ny * R() + .6 * Math.sin(f) - .15;
-    const vn = Math.hypot(vx, vy) || 1, m = (12 + 70 * Math.pow(R(), 1.5)) * (.8 + .4 * Math.min(speed, 2));
-    TP.push({ x: x + side * nx * j * R() + (R() - .5) * 4, y: y + side * ny * j * R() + (R() - .5) * 4,
-              vx: vx / vn * m, vy: vy / vn * m, r: 4.6 + 5.6 * Math.pow(R(), 1.4) + Math.min(speed, 2) * 1.1,
-              rot: ang + R() * 1.05, spin: (R() < .5 ? -1 : 1) * (.6 + 1.6 * R()), a: .62 + .38 * R(),
-              ph: R() * 6.283, t0: performance.now(), life: 650 + 850 * R() });
+    // a calm drift: along the stroke, a touch to one side, and the word's soft upward breeze
+    const f = -1.5708 + .9 * Math.sin(x * .009 + y * .021 + TR.seed) + .6 * Math.sin(y * .029 - x * .006 + TR.seed * 1.7);
+    let vx = .7 * Math.cos(ang) + .35 * side * nx * R() + .35 * Math.cos(f), vy = .7 * Math.sin(ang) + .35 * side * ny * R() + .35 * Math.sin(f) - .1;
+    const vn = Math.hypot(vx, vy) || 1, m = (14 + 22 * R()) * (.85 + .3 * Math.min(speed, 2));
+    const s = clamp(.31 + speed * .25, .31, .675) * (.92 + .16 * R());   // half the first version's mark
+    TP.push({ x: x + side * nx * 3 * R(), y: y + side * ny * 3 * R(),
+              vx: vx / vn * m, vy: vy / vn * m, r: 24 * s,
+              rot: ang, spin: (side) * (.25 + .35 * R()), a: .8 + .2 * R(),
+              ph: R() * 6.283, t0: performance.now(), life: 1600 + 600 * R() });
     if (!TR.raf) TR.raf = requestAnimationFrame(trailFrame);
   }
   function trailFrame(now) {
@@ -386,12 +387,12 @@ const CFG = {"subs": [{"s": [87.569, 192.981, 298.394, 403.806, 509.218, 614.63,
       if (u >= 1) continue;
       TP[w++] = p;
       if (u < 0) continue;
-      const e = 1 - Math.pow(1 - u, 3), wob = Math.sin(now / 1000 * .9 + p.ph) * 3 * u;
+      const e = 1 - Math.pow(1 - u, 2.4), wob = Math.sin(now / 1000 * .9 + p.ph) * 3 * u;
       const x = (p.x + p.vx * e + wob) * K, y = (p.y + p.vy * e + Math.cos(now / 1000 * .7 + p.ph * 1.7) * 2.5 * u) * K;
-      const al = (u < .1 ? u / .1 : Math.pow(1 - (u - .1) / .9, 1.4)) * p.a;
-      const sc = u < .14 ? .35 + .65 * u / .14 : 1 - .6 * (u - .14) / .86;
+      const al = (u < .08 ? u / .08 : u < .4 ? 1 : Math.pow(1 - (u - .4) / .6, 1.6)) * p.a;
+      const sc = u < .14 ? .35 + .65 * (1 - Math.pow(1 - u / .14, 3)) : 1 - .4 * (u - .14) / .86;
       const r = p.r * sc * K, rot = p.rot + p.spin * e;
-      tx.globalAlpha = al; tx.lineWidth = Math.max(1.2, r * .16);
+      tx.globalAlpha = al; tx.lineWidth = Math.max(1.2, r * .14);
       tx.beginPath();
       for (let k = 0; k < 3; k++) {                           // the symbol's three strokes: vertical and ±30°
         const aa = rot + .5236 + k * 1.0472, dx = Math.cos(aa) * r, dy = Math.sin(aa) * r;
@@ -411,9 +412,9 @@ const CFG = {"subs": [{"s": [87.569, 192.981, 298.394, 403.806, 509.218, 614.63,
     if (dist < .5) return;
     const speed = dist / Math.max(8, now - TR.t), ang = Math.atan2(vy, vx);
     let k = TSTEP - TR.acc, n = 0;
-    while (k <= dist && n < 40) {                              // evenly spaced along the segment
+    while (k <= dist && n < 12) {                              // evenly spaced along the segment
       const px = TR.x + vx * k / dist, py = TR.y + vy * k / dist;
-      if (!inWord(px, py)) { grain(px, py, ang, speed); if (Math.random() < .6) grain(px, py, ang, speed); }
+      if (!inWord(px, py)) grain(px, py, ang, speed);
       k += TSTEP; n++;
     }
     TR.acc = (TR.acc + dist) % TSTEP;
