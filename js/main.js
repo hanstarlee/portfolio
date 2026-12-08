@@ -661,9 +661,14 @@ const CFG = {"subs": [{"s": [87.569, 192.981, 298.394, 403.806, 509.218, 614.63,
   });
   addEventListener('pageshow', e => { if (e.persisted) { leaving = false; document.body.style.opacity = '1'; document.querySelectorAll('body > svg[viewBox="-30 -30 60 60"]').forEach(n => n.remove()); svg.getAnimations().forEach(a => a.cancel()); } });
   // coming back from a detail page (close ×): land on the Works frame
-  if (location.hash === '#works') {
+  let back = location.hash === '#works';
+  try { if (sessionStorage.getItem('sf-return') === 'works') back = true; sessionStorage.removeItem('sf-return'); } catch (_) {}
+  try { const t = +localStorage.getItem('sf-return'); if (t && Date.now() - t < 15000) back = true; localStorage.removeItem('sf-return'); } catch (_) {}
+  if (back) {
     if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-    scrollTo(0, svg.getBoundingClientRect().top + scrollY + navTarget('project') * S);
+    const toWorks = () => scrollTo(0, svg.getBoundingClientRect().top + scrollY + navTarget('project') * S);
+    toWorks(); requestAnimationFrame(toWorks);
+    addEventListener('load', () => { toWorks(); setTimeout(toWorks, 60); }, { once: true });
     document.body.style.opacity = '0'; requestAnimationFrame(() => { document.body.style.transition = 'opacity .5s ease'; document.body.style.opacity = '1'; });
   }
 
