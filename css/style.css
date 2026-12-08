@@ -46,36 +46,38 @@ html, body { margin: 0; padding: 0; background: #F2F2F2; }
   /* Skill: the symbol gets built in a chat, inside the photo's frame (no ground of its own) */
   .sc { width: 377px; height: 451px; box-sizing: border-box; font-family: 'SFChat', sans-serif; color: #111; position: relative; overflow: hidden; letter-spacing: -.01em; }
   .sc * { box-sizing: border-box; }
-  .sc-head { position: absolute; left: 0; top: 4px; }
-  .sc-head .pill { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 11px; border-radius: 12px; background: #fff; border: 1px solid rgba(0,0,0,.14);
-                   font-size: 10.5px; font-weight: 600; box-shadow: 0 4px 12px rgba(0,0,0,.06); }
-  .sc-head .dot { width: 6px; height: 6px; border-radius: 50%; background: #111; }
-  .sc-body { position: absolute; left: 0; right: 0; top: 44px; bottom: 54px; }
-  .sc-me { margin-left: auto; width: max-content; max-width: 230px; background: #111; color: #fff; font-size: 11px; padding: 8px 11px; border-radius: 13px 13px 3px 13px;
+  .sc-head { position: absolute; left: 0; top: 0; }
+  .sc-head .pill { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 16px; border-radius: 18px; background: #fff; border: 1px solid rgba(0,0,0,.14);
+                   font-size: 15px; font-weight: 600; }
+  .sc-head .dot { width: 8px; height: 8px; border-radius: 50%; background: #111; }
+  .sc-body { position: absolute; left: 0; right: 0; top: 54px; bottom: 60px; }
+  .sc-me { margin-left: auto; width: max-content; max-width: 300px; background: #111; color: #fff; font-size: 16.5px; padding: 11px 16px; border-radius: 20px 20px 4px 20px;
            opacity: 0; transform: translateY(6px); transition: opacity .3s, transform .4s cubic-bezier(.2,.9,.3,1); }
-  .sc-ai { margin-top: 12px; opacity: 0; transition: opacity .35s; }
-  .sc-status { font-size: 10.5px; display: flex; gap: 6px; align-items: baseline; }
+  .sc-ai { margin-top: 18px; opacity: 0; transition: opacity .35s; }
+  .sc-status { font-size: 16.5px; display: flex; gap: 8px; align-items: baseline; }
   .sc-status .txt { background: linear-gradient(90deg, #999 0%, #111 40%, #999 80%); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: scShim 1.4s linear infinite; }
-  .sc-status .pct { font-size: 9.5px; color: rgba(0,0,0,.45); font-variant-numeric: tabular-nums; }
+  .sc-status .pct { font-size: 14px; color: rgba(0,0,0,.45); font-variant-numeric: tabular-nums; }
   @keyframes scShim { to { background-position: -200% 0; } }
-  .sc-gen { margin-top: 8px; width: 200px; height: 200px; }
+  .sc-row { display: flex; align-items: flex-end; gap: 16px; margin-top: 12px; }
+  .sc-gen { flex: none; width: 196px; height: 196px; }
   .sc-gen svg { width: 100%; height: 100%; overflow: visible; }
   .sc-gen g path, .sc-gen g rect, .sc-gen g circle { fill: none; }
   .g-frame rect, .g-axis path, .g-circ circle, .g-arc path { stroke: rgba(0,0,0,.35); stroke-width: .25; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset .7s cubic-bezier(.65,.05,.25,1), opacity .6s; }
   .g-axis path, .g-circ circle { stroke-dasharray: .012 .012; }
   .g-axis path { stroke-dashoffset: 0; opacity: 0; } .g-circ circle { stroke-dashoffset: 0; opacity: 0; transform: scale(.6); transition: opacity .5s, transform .7s cubic-bezier(.2,.9,.3,1); }
-  .g-arc text { font-size: 3.4px; fill: rgba(0,0,0,.55); opacity: 0; transition: opacity .3s; font-family: 'SFChat', sans-serif; }
+  .g-arc text { font-size: 4.4px; fill: rgba(0,0,0,.55); opacity: 0; transition: opacity .3s; font-family: 'SFChat', sans-serif; }
   .arms .a { stroke: #111; stroke-width: .55; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset .55s cubic-bezier(.65,.05,.25,1), stroke-width .5s; }
   .hd rect, .hd circle { fill: #fff !important; stroke: #111; stroke-width: .3; opacity: 0; transform-box: fill-box; transform-origin: center; transform: scale(0); transition: transform .35s cubic-bezier(.3,1.6,.5,1), opacity .2s; }
-  .sc-done { margin-top: 6px; font-size: 10.5px; line-height: 1.55; max-width: 250px; opacity: 0; transform: translateY(4px); transition: opacity .4s, transform .5s; }
-  .sc-input { position: absolute; left: 0; right: 0; bottom: 12px; height: 34px; border-radius: 17px; background: #fff; border: 1px solid rgba(0,0,0,.16); box-shadow: 0 3px 8px rgba(0,0,0,.06);
-              display: flex; align-items: center; padding: 0 5px 0 14px; font-size: 11px; }
+  .sc-done { flex: 1; font-size: 16.5px; line-height: 1.5; opacity: 0; transform: translateY(4px); transition: opacity .4s, transform .5s; }
+  .sc-input { position: absolute; left: 0; right: 0; bottom: 0; height: 48px; border-radius: 24px; background: #fff; border: 1px solid rgba(0,0,0,.16);
+              display: flex; align-items: center; padding: 0 6px 0 18px; font-size: 16.5px; }
   .sc-input .ph { color: rgba(0,0,0,.4); }
   .sc-input .typed:empty + .ph { display: inline; } .sc-input .typed:not(:empty) + .ph { display: none; }
-  .sc-input .typed:not(:empty)::after { content: ''; display: inline-block; width: 1px; height: 12px; background: #111; margin-left: 1px; vertical-align: -2px; animation: scBlink 1s steps(1) infinite; }
+  .sc-input .typed:not(:empty)::after { content: ''; display: inline-block; width: 1.5px; height: 18px; background: #111; margin-left: 1px; vertical-align: -3px; animation: scBlink 1s steps(1) infinite; }
   @keyframes scBlink { 50% { opacity: 0; } }
-  .sc-input .send { margin-left: auto; width: 24px; height: 24px; border-radius: 50%; background: #111; opacity: .2; transition: opacity .2s; }
-  .sc-input.ready .send { opacity: 1; }
+  .sc-input .send { margin-left: auto; width: 36px; height: 36px; border-radius: 50%; background: #d4d4d2; display: grid; place-items: center; transition: background .2s, transform .2s; }
+  .sc-input .send svg { width: 18px; height: 18px; } .sc-input .send path { fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .sc-input.ready .send { background: #111; transform: scale(1.06); }
   /* the build, step by step */
   .sc.s-sent .sc-me { opacity: 1; transform: none; }
   .sc.s-ai .sc-ai { opacity: 1; }
