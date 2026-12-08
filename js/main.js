@@ -351,7 +351,7 @@ const CFG = {"subs": [{"s": [87.569, 192.981, 298.394, 403.806, 509.218, 614.63,
   canvas.parentNode.insertBefore(tc, canvas);
   const tx = tc.getContext('2d');
   const TP = [], TR = { x: 0, y: 0, t: 0, has: false, acc: 0, raf: 0, K: 1, seed: Math.random() * 10 };
-  const TSTEP = 30, TPAD = 8;                                // design units between grains / keep-out around the word zone
+  const TSTEP = 26, TPAD = 8;                                // design units between grains / keep-out around the word zone
   const inWord = (x, y) => x >= ZONE.x0 - TPAD && x <= ZONE.x1 + TPAD && y >= ZONE.y0 - TPAD && y <= ZONE.y1 + TPAD;
   function trailSize() {
     const dpr = Math.min(2, devicePixelRatio || 1);
@@ -369,7 +369,9 @@ const CFG = {"subs": [{"s": [87.569, 192.981, 298.394, 403.806, 509.218, 614.63,
     const f = -1.5708 + .9 * Math.sin(x * .009 + y * .021 + TR.seed) + .6 * Math.sin(y * .029 - x * .006 + TR.seed * 1.7);
     let vx = .7 * Math.cos(ang) + .35 * side * nx * R() + .35 * Math.cos(f), vy = .7 * Math.sin(ang) + .35 * side * ny * R() + .35 * Math.sin(f) - .1;
     const vn = Math.hypot(vx, vy) || 1, m = (14 + 22 * R()) * (.85 + .3 * Math.min(speed, 2));
-    const s = clamp(.31 + speed * .25, .31, .675) * (.92 + .16 * R());   // half the first version's mark
+    // a mix of sizes: mostly small, some medium, a few a touch larger (quicker strokes nudge them up)
+    const pick = R(), base = pick < .5 ? .14 + .07 * R() : pick < .85 ? .25 + .09 * R() : .38 + .08 * R();
+    const s = base * (1 + .18 * Math.min(speed, 2));
     TP.push({ x: x + side * nx * 3 * R(), y: y + side * ny * 3 * R(),
               vx: vx / vn * m, vy: vy / vn * m, r: 24 * s,
               rot: ang, spin: (side) * (.25 + .35 * R()), a: .8 + .2 * R(),
