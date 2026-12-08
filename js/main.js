@@ -341,6 +341,57 @@ const CFG = {"subs": [{"s": [87.569, 192.981, 298.394, 403.806, 509.218, 614.63,
   }
 
   /* =========================================================
+     3b. Cover trail — the symbol blooms along the pointer's path and fades;
+         a still pointer leaves nothing behind. Cover only, never over the word.
+     ========================================================= */
+  const NS = 'http://www.w3.org/2000/svg';
+  const SYM = 'M63.4428 63.7439L83.5608 52.0017L84 52.7717L63.879 64.5152L83.5582 76.0017L83.1186 76.7717L63.4428 65.2873V88H62.5636V65.2834L42.8818 76.7717L42.4422 76.0017L62.1201 64.5152L42 52.7717L42.4396 52.0017L62.5636 63.7474V40H63.4428V63.7439Z';
+  const trail = document.createElementNS(NS, 'g');
+  trail.setAttribute('id', 'trail'); trail.setAttribute('pointer-events', 'none');
+  (() => { const cp = document.createElementNS(NS, 'clipPath'); cp.setAttribute('id', 'cpTrail');
+    const r = document.createElementNS(NS, 'rect'); r.setAttribute('width', 1920); r.setAttribute('height', ABOUT_TOP);
+    cp.appendChild(r); trail.appendChild(cp); })();
+  const trailBox = document.createElementNS(NS, 'g'); trailBox.setAttribute('clip-path', 'url(#cpTrail)');
+  trail.appendChild(trailBox); svg.appendChild(trail);
+  const TR = { x: 0, y: 0, t: 0, has: false, acc: 0, alive: 0 };
+  const TSTEP = 58, TPAD = 36;                               // design units between blooms / keep-out around the word zone
+  const inWord = (x, y) => x >= ZONE.x0 - TPAD && x <= ZONE.x1 + TPAD && y >= ZONE.y0 - TPAD && y <= ZONE.y1 + TPAD;
+  function bloom(x, y, ang, speed) {
+    if (TR.alive > 48) return;
+    const s = clamp(.62 + speed * .5, .62, 1.35);            // quicker strokes leave larger marks
+    const o = document.createElementNS(NS, 'g'); o.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
+    const m = document.createElementNS(NS, 'g');
+    const p = document.createElementNS(NS, 'path'); p.setAttribute('d', SYM); p.setAttribute('fill', '#000');
+    p.setAttribute('stroke', '#000'); p.setAttribute('stroke-width', '2.4'); p.setAttribute('transform', 'translate(-63 -64)');
+    m.appendChild(p); o.appendChild(m); trailBox.appendChild(o); TR.alive++;
+    const dx = Math.cos(ang), dy = Math.sin(ang), deg = ang * 180 / Math.PI, spin = dx >= 0 ? 38 : -38, go = 22 + 30 * Math.min(speed, 1.5);
+    const a = m.animate([
+      { transform: `translate(0px,0px) rotate(${deg - spin * .4}deg) scale(${(s * .25).toFixed(3)})`, opacity: 0 },
+      { transform: `translate(${(dx * go * .3).toFixed(1)}px,${(dy * go * .3).toFixed(1)}px) rotate(${deg}deg) scale(${s.toFixed(3)})`, opacity: 1, offset: .2 },
+      { transform: `translate(${(dx * go).toFixed(1)}px,${(dy * go).toFixed(1)}px) rotate(${deg + spin}deg) scale(${(s * .35).toFixed(3)})`, opacity: 0 }
+    ], { duration: 950 + Math.random() * 200, easing: 'cubic-bezier(.25,.8,.3,1)' });
+    const done = () => { o.remove(); TR.alive--; };
+    a.onfinish = done; a.oncancel = done;
+  }
+  function trailMove(e) {
+    if (!introDone || reduce || leaving) { TR.has = false; return; }
+    const d = toDesign(e.clientX, e.clientY), now = performance.now();
+    const ok = d.y >= 0 && d.y <= ABOUT_TOP && d.x >= 0 && d.x <= 1920 && !inWord(d.x, d.y) && !(e.target.closest && e.target.closest('#nav .nav-hit'));
+    if (!ok || !TR.has || now - TR.t > 160) { TR.x = d.x; TR.y = d.y; TR.t = now; TR.has = ok; TR.acc = ok ? TSTEP * .6 : 0; return; }
+    const vx = d.x - TR.x, vy = d.y - TR.y, dist = Math.hypot(vx, vy);
+    if (dist < .5) return;
+    const speed = dist / Math.max(8, now - TR.t), ang = Math.atan2(vy, vx);
+    let k = TSTEP - TR.acc, n = 0;
+    while (k <= dist && n < 6) {                              // evenly spaced along the segment
+      const px = TR.x + vx * k / dist, py = TR.y + vy * k / dist;
+      if (!inWord(px, py)) bloom(px, py, ang, speed);
+      k += TSTEP; n++;
+    }
+    TR.acc = (TR.acc + dist) % TSTEP;
+    TR.x = d.x; TR.y = d.y; TR.t = now;
+  }
+
+  /* =========================================================
      4. About star — six short strokes drift apart and click back together
      ========================================================= */
   const arms = [...document.querySelectorAll('#star path')];
@@ -489,6 +540,7 @@ const CFG = {"subs": [{"s": [87.569, 192.981, 298.394, 403.806, 509.218, 614.63,
     if (e.pointerType === 'touch') return;
     touchMode = false; pointerIn = true; lastX = e.clientX; lastY = e.clientY;
     evalRowHover(); evalDustHover(); evalPointerFx();
+    trailMove(e);
   }, { passive: true });
   document.documentElement.addEventListener('pointerleave', () => { pointerIn = false; evalRowHover(); evalPointerFx();
     if (A.open !== -1) setOpen(-1); evalDustHover(); });
