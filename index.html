@@ -11,7 +11,6 @@
 </head>
 <body>
 <div id="stage">
-<div id="navBg" aria-hidden="true"></div>
 <svg id="page" width="1920" height="4999" viewBox="0 0 1920 4999" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="STARFOLIO">
 <defs>
 <clipPath id="clip0_957_3876"><rect id="clipR" width="1920" height="4999" fill="white"/></clipPath>
@@ -222,10 +221,6 @@
 <canvas id="dust"></canvas>
 </div>
 <script src="js/main.js"></script>
-<script>
-{ const bg = document.getElementById('navBg'); const f = () => bg.classList.toggle('on', scrollY > 8);
-  addEventListener('scroll', f, { passive: true }); f(); }
-</script>
 <div id="skillChatBox" aria-hidden="true"><div class="sc">
   <div class="sc-head"><span class="pill"><span class="dot"></span>Claude</span></div>
   <div class="sc-body">

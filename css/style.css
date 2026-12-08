@@ -34,10 +34,6 @@ html, body { margin: 0; padding: 0; background: #F2F2F2; }
   #nav .tab-ul { transform-box: fill-box; transform-origin: left center; transform: scaleX(0); transition: transform .5s cubic-bezier(.65,.05,.25,1); }
   #nav .tab.hov .tab-ul { transform: scaleX(1); }
   #nav .tab:not(.hov) .tab-ul { transform-origin: right center; transition-duration: .35s; }
-  /* behind the nav: the page colour, fading out downward, with a soft blur, once the page has moved */
-  #navBg { position: fixed; left: 0; top: 0; width: 100%; height: calc(100vw * 128 / 1920); z-index: 9; pointer-events: none; opacity: 0; transition: opacity .5s ease;
-           background: rgba(242,242,242,.7); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
-  #navBg.on { opacity: 1; }
   html.fx, html.fx body { cursor: var(--logo-cursor); }
   /* Works: each project lifts a little on hover */
   .card { transition: transform .55s cubic-bezier(.22,1,.36,1); }
