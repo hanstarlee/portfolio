@@ -341,50 +341,79 @@ const CFG = {"subs": [{"s": [87.569, 192.981, 298.394, 403.806, 509.218, 614.63,
   }
 
   /* =========================================================
-     3b. Cover trail — the symbol blooms along the pointer's path and fades;
-         a still pointer leaves nothing behind. Cover only, never over the word.
+     3b. Cover trail — tiny symbols lift off along the pointer's path and drift
+         away like the word's dust; a still pointer leaves nothing behind.
+         Cover only (never over the word), live from the first frame.
      ========================================================= */
-  const NS = 'http://www.w3.org/2000/svg';
-  const SYM = 'M63.4428 63.7439L83.5608 52.0017L84 52.7717L63.879 64.5152L83.5582 76.0017L83.1186 76.7717L63.4428 65.2873V88H62.5636V65.2834L42.8818 76.7717L42.4422 76.0017L62.1201 64.5152L42 52.7717L42.4396 52.0017L62.5636 63.7474V40H63.4428V63.7439Z';
-  const trail = document.createElementNS(NS, 'g');
-  trail.setAttribute('id', 'trail'); trail.setAttribute('pointer-events', 'none');
-  (() => { const cp = document.createElementNS(NS, 'clipPath'); cp.setAttribute('id', 'cpTrail');
-    const r = document.createElementNS(NS, 'rect'); r.setAttribute('width', 1920); r.setAttribute('height', ABOUT_TOP);
-    cp.appendChild(r); trail.appendChild(cp); })();
-  const trailBox = document.createElementNS(NS, 'g'); trailBox.setAttribute('clip-path', 'url(#cpTrail)');
-  trail.appendChild(trailBox); svg.appendChild(trail);
-  const TR = { x: 0, y: 0, t: 0, has: false, acc: 0, alive: 0 };
-  const TSTEP = 58, TPAD = 36;                               // design units between blooms / keep-out around the word zone
+  const tc = document.createElement('canvas');
+  tc.id = 'trail'; tc.setAttribute('aria-hidden', 'true');
+  tc.style.cssText = 'position:absolute;left:0;top:0;pointer-events:none;';
+  canvas.parentNode.insertBefore(tc, canvas);
+  const tx = tc.getContext('2d');
+  const TP = [], TR = { x: 0, y: 0, t: 0, has: false, acc: 0, raf: 0, K: 1, seed: Math.random() * 10 };
+  const TSTEP = 11, TPAD = 8;                                // design units between grains / keep-out around the word zone
   const inWord = (x, y) => x >= ZONE.x0 - TPAD && x <= ZONE.x1 + TPAD && y >= ZONE.y0 - TPAD && y <= ZONE.y1 + TPAD;
-  function bloom(x, y, ang, speed) {
-    if (TR.alive > 48) return;
-    const s = clamp(.62 + speed * .5, .62, 1.35);            // quicker strokes leave larger marks
-    const o = document.createElementNS(NS, 'g'); o.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
-    const m = document.createElementNS(NS, 'g');
-    const p = document.createElementNS(NS, 'path'); p.setAttribute('d', SYM); p.setAttribute('fill', '#000');
-    p.setAttribute('stroke', '#000'); p.setAttribute('stroke-width', '2.4'); p.setAttribute('transform', 'translate(-63 -64)');
-    m.appendChild(p); o.appendChild(m); trailBox.appendChild(o); TR.alive++;
-    const dx = Math.cos(ang), dy = Math.sin(ang), deg = ang * 180 / Math.PI, spin = dx >= 0 ? 38 : -38, go = 22 + 30 * Math.min(speed, 1.5);
-    const a = m.animate([
-      { transform: `translate(0px,0px) rotate(${deg - spin * .4}deg) scale(${(s * .25).toFixed(3)})`, opacity: 0 },
-      { transform: `translate(${(dx * go * .3).toFixed(1)}px,${(dy * go * .3).toFixed(1)}px) rotate(${deg}deg) scale(${s.toFixed(3)})`, opacity: 1, offset: .2 },
-      { transform: `translate(${(dx * go).toFixed(1)}px,${(dy * go).toFixed(1)}px) rotate(${deg + spin}deg) scale(${(s * .35).toFixed(3)})`, opacity: 0 }
-    ], { duration: 950 + Math.random() * 200, easing: 'cubic-bezier(.25,.8,.3,1)' });
-    const done = () => { o.remove(); TR.alive--; };
-    a.onfinish = done; a.oncancel = done;
+  function trailSize() {
+    const dpr = Math.min(2, devicePixelRatio || 1);
+    TR.K = S * dpr;
+    tc.style.width = 1920 * S + 'px'; tc.style.height = ABOUT_TOP * S + 'px';
+    tc.width = Math.round(1920 * TR.K); tc.height = Math.round(ABOUT_TOP * TR.K);
+  }
+  trailSize();
+  addEventListener('resize', () => requestAnimationFrame(trailSize));
+  function grain(x, y, ang, speed) {
+    if (TP.length > 700) TP.splice(0, TP.length - 700);
+    const R = Math.random, side = R() < .5 ? -1 : 1, j = 3 + 7 * R();
+    const nx = -Math.sin(ang), ny = Math.cos(ang);           // across the path
+    // drift: along the stroke + out to one side + the same soft upward breeze as the word's dust
+    const f = -1.5708 + 1.1 * Math.sin(x * .009 + y * .021 + TR.seed) + .8 * Math.sin(y * .029 - x * .006 + TR.seed * 1.7);
+    let vx = .55 * Math.cos(ang) + .7 * side * nx * R() + .6 * Math.cos(f), vy = .55 * Math.sin(ang) + .7 * side * ny * R() + .6 * Math.sin(f) - .15;
+    const vn = Math.hypot(vx, vy) || 1, m = (12 + 70 * Math.pow(R(), 1.5)) * (.8 + .4 * Math.min(speed, 2));
+    TP.push({ x: x + side * nx * j * R() + (R() - .5) * 4, y: y + side * ny * j * R() + (R() - .5) * 4,
+              vx: vx / vn * m, vy: vy / vn * m, r: 2.6 + 4.2 * Math.pow(R(), 1.6) + Math.min(speed, 2) * .8,
+              rot: ang + R() * 1.05, spin: (R() < .5 ? -1 : 1) * (.6 + 1.6 * R()), a: .45 + .55 * R(),
+              ph: R() * 6.283, t0: performance.now(), life: 650 + 850 * R() });
+    if (!TR.raf) TR.raf = requestAnimationFrame(trailFrame);
+  }
+  function trailFrame(now) {
+    TR.raf = 0;
+    const K = TR.K;
+    tx.setTransform(1, 0, 0, 1, 0, 0); tx.clearRect(0, 0, tc.width, tc.height);
+    tx.strokeStyle = '#000'; tx.lineCap = 'butt';
+    let w = 0;
+    for (let i = 0; i < TP.length; i++) {
+      const p = TP[i], u = (now - p.t0) / p.life;
+      if (u >= 1) continue;
+      TP[w++] = p;
+      if (u < 0) continue;
+      const e = 1 - Math.pow(1 - u, 3), wob = Math.sin(now / 1000 * .9 + p.ph) * 3 * u;
+      const x = (p.x + p.vx * e + wob) * K, y = (p.y + p.vy * e + Math.cos(now / 1000 * .7 + p.ph * 1.7) * 2.5 * u) * K;
+      const al = (u < .1 ? u / .1 : Math.pow(1 - (u - .1) / .9, 1.4)) * p.a;
+      const sc = u < .14 ? .35 + .65 * u / .14 : 1 - .6 * (u - .14) / .86;
+      const r = p.r * sc * K, rot = p.rot + p.spin * e;
+      tx.globalAlpha = al; tx.lineWidth = Math.max(1, r * .17);
+      tx.beginPath();
+      for (let k = 0; k < 3; k++) {                           // the symbol's three strokes: vertical and ±30°
+        const aa = rot + .5236 + k * 1.0472, dx = Math.cos(aa) * r, dy = Math.sin(aa) * r;
+        tx.moveTo(x - dx, y - dy); tx.lineTo(x + dx, y + dy);
+      }
+      tx.stroke();
+    }
+    TP.length = w; tx.globalAlpha = 1;
+    if (w) TR.raf = requestAnimationFrame(trailFrame); else tx.clearRect(0, 0, tc.width, tc.height);
   }
   function trailMove(e) {
-    if (!introDone || reduce || leaving) { TR.has = false; return; }
+    if (reduce || leaving) { TR.has = false; return; }
     const d = toDesign(e.clientX, e.clientY), now = performance.now();
     const ok = d.y >= 0 && d.y <= ABOUT_TOP && d.x >= 0 && d.x <= 1920 && !inWord(d.x, d.y) && !(e.target.closest && e.target.closest('#nav .nav-hit'));
-    if (!ok || !TR.has || now - TR.t > 160) { TR.x = d.x; TR.y = d.y; TR.t = now; TR.has = ok; TR.acc = ok ? TSTEP * .6 : 0; return; }
+    if (!ok || !TR.has || now - TR.t > 160) { TR.x = d.x; TR.y = d.y; TR.t = now; TR.has = ok; TR.acc = ok ? TSTEP * .5 : 0; return; }
     const vx = d.x - TR.x, vy = d.y - TR.y, dist = Math.hypot(vx, vy);
     if (dist < .5) return;
     const speed = dist / Math.max(8, now - TR.t), ang = Math.atan2(vy, vx);
     let k = TSTEP - TR.acc, n = 0;
-    while (k <= dist && n < 6) {                              // evenly spaced along the segment
+    while (k <= dist && n < 40) {                              // evenly spaced along the segment
       const px = TR.x + vx * k / dist, py = TR.y + vy * k / dist;
-      if (!inWord(px, py)) bloom(px, py, ang, speed);
+      if (!inWord(px, py)) { grain(px, py, ang, speed); if (Math.random() < .35) grain(px, py, ang, speed); }
       k += TSTEP; n++;
     }
     TR.acc = (TR.acc + dist) % TSTEP;
