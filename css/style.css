@@ -68,7 +68,7 @@ html, body { margin: 0; padding: 0; background: #F2F2F2; }
   .g-arc text { font-size: 4.4px; fill: rgba(0,0,0,.55); opacity: 0; transition: opacity .3s; font-family: 'SFChat', sans-serif; }
   .arms .a { stroke: #111; stroke-width: .55; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset .55s cubic-bezier(.65,.05,.25,1), stroke-width .5s; }
   .hd rect, .hd circle { fill: #fff !important; stroke: #111; stroke-width: .3; opacity: 0; transform-box: fill-box; transform-origin: center; transform: scale(0); transition: transform .35s cubic-bezier(.3,1.6,.5,1), opacity .2s; }
-  .sc-done { margin-top: 10px; font-size: 16.5px; line-height: 1.5; opacity: 0; transform: translateY(4px); transition: opacity .4s, transform .5s; }
+  .sc-done { margin-top: 18px; font-size: 16.5px; line-height: 1.5; opacity: 0; transform: translateY(4px); transition: opacity .4s, transform .5s; }
   .sc-input { position: absolute; left: 0; right: 0; bottom: 0; height: 48px; border-radius: 24px; background: #fff; border: 1px solid rgba(0,0,0,.16);
               display: flex; align-items: center; padding: 0 6px 0 18px; font-size: 16.5px; }
   .sc-input .ph { color: rgba(0,0,0,.4); }
