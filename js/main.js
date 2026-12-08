@@ -387,8 +387,8 @@ const CFG = {"subs": [{"s": [87.569, 192.981, 298.394, 403.806, 509.218, 614.63,
   const rowC = ROWS.map((_, i) => document.getElementById('rc' + i));
   const rowClip = ROWS.map((_, i) => document.getElementById('cpRowR' + i));
   const rowEnd = document.getElementById('rowEnd');
-  const pimg = document.getElementById('pimg');
-  { const im = new Image(); im.src = pimg.getAttribute('href'); if (im.decode) im.decode().catch(() => {}); }  // warm the photo
+  const pimgs = [...document.querySelectorAll('.pimg')];
+  pimgs.forEach(p => { const im = new Image(); im.src = p.getAttribute('href'); if (im.decode) im.decode().catch(() => {}); });  // warm the photos
   const A = { o: new Float32Array(NR), v: new Float32Array(NR), tgt: new Float32Array(NR), open: -1, raf: 0, last: 0, closeT: 0 };
   const offsets = () => { const off = []; let acc = 0;
     for (let i = 0; i < NR; i++) { off.push(acc); acc += Math.max(0, A.o[i]) * ROWS[i].delta; } off.push(acc); return off; };
@@ -396,7 +396,7 @@ const CFG = {"subs": [{"s": [87.569, 192.981, 298.394, 403.806, 509.218, 614.63,
     if (A.open === i) return;
     A.open = i;
     for (let j = 0; j < NR; j++) A.tgt[j] = j === i ? 1 : 0;
-    pimg.classList.toggle('on', i === 0);          // Profile → the photo simply fades in
+    pimgs.forEach(p => p.classList.toggle('on', +p.dataset.row === i));   // each row's picture fades in
     if (!A.raf) { A.last = performance.now(); A.raf = requestAnimationFrame(accFrame); }
   }
   function applyAcc() {
@@ -438,7 +438,8 @@ const CFG = {"subs": [{"s": [87.569, 192.981, 298.394, 403.806, 509.218, 614.63,
       }
     }
     // keep Profile open while the pointer travels to / rests on the photo
-    if (A.o[0] > 0.5 && d.x >= CFG.photoX0 && d.x < CFG.listX0 && d.y >= ROWS[0].top && d.y <= 985) return 0;
+    const op = A.open, hasPic = pimgs.some(p => +p.dataset.row === op);
+    if (op !== -1 && hasPic && A.o[op] > 0.5 && d.x >= CFG.photoX0 && d.x < CFG.listX0 && d.y >= ROWS[0].top && d.y <= 985) return op;
     return -1;
   }
   function evalRowHover() {
