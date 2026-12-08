@@ -79,11 +79,14 @@ a { color: inherit; text-decoration: none; cursor: var(--logo-cursor); }
 .glow { width: calc(1200 * var(--u)); height: calc(1200 * var(--u)); background: radial-gradient(closest-side, rgba(120,170,255,.7), transparent); }
 .dl { display: block; width: calc(620 * var(--u)); height: calc(160 * var(--u)); overflow: visible; }
 .dl path { fill: #fff; fill-opacity: 0; stroke: #fff; stroke-width: 1.4; vector-effect: non-scaling-stroke; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.dl .ga { transform: translateX(152.67px); } .dl .gb { transform: translateX(-152.67px); }
 .dl .b1 { stroke: none; fill-opacity: 1; opacity: 0; transform-box: fill-box; transform-origin: left center; transform: scaleX(.598); }
-.mark.show .dl path { animation: trace 1.3s var(--draw) forwards, fillin .6s ease 1.2s forwards; }
-.mark.show .dl .b1 { animation: dshow .01s linear 1.8s forwards, dgrow 1s cubic-bezier(.65,0,.25,1) 2s forwards; }
+.mark.show .dl path { animation: trace .8s var(--draw) forwards, fillin .35s ease .7s forwards; }
+.mark.show .dl .b1 { animation: dshow .01s linear 1s forwards, dgrow .55s cubic-bezier(.6,0,.2,1) 1.05s forwards; }
+.mark.show .dl .ga, .mark.show .dl .gb { animation: dslide .55s cubic-bezier(.6,0,.2,1) 1.05s forwards; }
 @keyframes dshow { to { opacity: 1; } }
 @keyframes dgrow { to { transform: scaleX(1); } }
+@keyframes dslide { to { transform: none; } }
 @media (prefers-reduced-motion: reduce) { .mark * { animation-duration: .01s !important; animation-delay: 0s !important; } }
 </style></head>
 <body>
@@ -99,7 +102,7 @@ a { color: inherit; text-decoration: none; cursor: var(--logo-cursor); }
 <div class="wrap"><div class="frame" id="frame">
   <section class="cv" id="cv">
     <div class="glow"></div>
-    <div class="mid"><p class="typed" id="typed" aria-hidden="true"></p><div class="mark" id="mark"><svg class="dl" viewBox="0 0 1949 503" aria-label="다방"><path pathLength="1" d="M99.4871 232.388H248.709V331.982H0.00573446L0 99.5941H0.00573446V0H248.709V99.5941H99.4871V232.388Z"/><path class="b1" d="M320.879 0H1080.33V99.3602H320.879Z"/><path pathLength="1" d="M775 0V99.3602H420.334V193.194H320.879V0H775Z"/><path pathLength="1" d="M1251.29 71.8553H1323.14V171.348H1251.29V232.152H1323.14V331.645H1251.29V331.65H1151.79V0H1251.29V71.8553ZM1422.64 331.65H1323.14V0H1422.64V331.65Z"/><path pathLength="1" d="M1948.59 0V99.4982H1593.98V193.462H1494.48V0H1948.59Z"/><path pathLength="1" d="M1613.34 221.101C1691.19 221.102 1754.29 284.209 1754.29 362.053C1754.29 439.896 1691.19 502.999 1613.34 503C1535.5 503 1472.39 439.897 1472.39 362.053C1472.39 284.209 1535.5 221.101 1613.34 221.101ZM1613.34 322.98C1591.76 322.98 1574.27 340.472 1574.27 362.048C1574.27 383.624 1591.76 401.115 1613.34 401.115C1634.91 401.115 1652.4 383.624 1652.4 362.048C1652.4 340.472 1634.91 322.98 1613.34 322.98Z"/></svg></div></div>
+    <div class="mid"><p class="typed" id="typed" aria-hidden="true"></p><div class="mark" id="mark"><svg class="dl" viewBox="0 0 1949 503" aria-label="다방"><g class="ga"><path class="b1" d="M320.879 0H1080.33V99.3602H320.879Z"/><path pathLength="1" d="M99.4871 232.388H248.709V331.982H0.00573446L0 99.5941H0.00573446V0H248.709V99.5941H99.4871V232.388Z"/><path pathLength="1" d="M775 0V99.3602H420.334V193.194H320.879V0H775Z"/></g><g class="gb"><path pathLength="1" fill-rule="evenodd" d="M1151.79 0H1251.29V71.8553H1323.14V0H1422.64V331.65H1151.79Z M1251.29 171.348V232.152H1323.14V171.348Z"/><path pathLength="1" d="M1948.59 0V99.4982H1593.98V193.462H1494.48V0H1948.59Z"/><path pathLength="1" d="M1613.34 221.101C1691.19 221.102 1754.29 284.209 1754.29 362.053C1754.29 439.896 1691.19 502.999 1613.34 503C1535.5 503 1472.39 439.897 1472.39 362.053C1472.39 284.209 1535.5 221.101 1613.34 221.101ZM1613.34 322.98C1591.76 322.98 1574.27 340.472 1574.27 362.048C1574.27 383.624 1591.76 401.115 1613.34 401.115C1634.91 401.115 1652.4 383.624 1652.4 362.048C1652.4 340.472 1634.91 322.98 1613.34 322.98Z"/></g></svg></div></div>
   </section>
   <section class="panel">
     <div class="side rv"><div class="it"><p class="k">Category</p><p class="v">UX/⁠UI Design</p></div><i class="sep"></i><div class="it"><p class="k">Period</p><p class="v">26.03—26.06</p></div><i class="sep"></i><div class="it"><p class="k">Role</p><p class="v">1인 기획/⁠제작</p></div></div>
@@ -134,7 +137,7 @@ a { color: inherit; text-decoration: none; cursor: var(--logo-cursor); }
       await wait(1200);
       typed.classList.add('out'); await wait(450);
       mark.classList.remove('show'); void mark.offsetWidth; mark.classList.add('show');
-      await wait(4800);
+      await wait(3400);
       mark.classList.remove('show'); await wait(700);
     }
   })();
